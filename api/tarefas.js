@@ -1,4 +1,6 @@
 
+// Operações de consulta, criação, edição e exclusão de tarefas
+
 module.exports = app => {
 
     // Armazenamento temporário das tarefas

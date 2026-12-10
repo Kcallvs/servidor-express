@@ -1,4 +1,4 @@
-
+// Documentação da API do Express.
 const swaggerJsdoc = require("swagger-jsdoc");
 
 const options = {

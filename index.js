@@ -1,3 +1,5 @@
+//Inicialização do servidor Express e configuração da porta.
+
 
 const express = require("express");
 const app = express();

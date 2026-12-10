@@ -1,3 +1,6 @@
+// Rotas de cadastro e login dos usuários.
+
+
 const bcrypt = require('bcrypt-nodejs');
 const jwt = require('jwt-simple');
 

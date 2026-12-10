@@ -1,3 +1,5 @@
+// Configuração da validação do token JWT
+
 const { authSecret } = require('../.env');
 const passport = require('passport');
 const passportJwt = require('passport-jwt');
