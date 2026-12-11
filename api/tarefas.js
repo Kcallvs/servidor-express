@@ -1,4 +1,3 @@
-
 // Operações de consulta, criação, edição e exclusão de tarefas
 
 module.exports = app => {
@@ -8,8 +7,23 @@ module.exports = app => {
 
     let proximoId = 1;
 
+    // Registra no terminal as respostas enviadas pela API
+    const registrarResposta = (res, operacao) => {
+        const respostaOriginal = res.json.bind(res);
+
+        res.json = resposta => {
+            console.log(`\n[${operacao}] Resposta enviada pela API:`);
+            console.log(JSON.stringify(resposta, null, 4));
+
+            return respostaOriginal(resposta);
+        };
+    };
+
     // CRIAR TAREFA
     const criar = (req, res) => {
+
+        registrarResposta(res, "CRIAR TAREFA");
+
         const {
             titulo,
             descricao,
@@ -79,6 +93,9 @@ module.exports = app => {
 
     // LISTAR TAREFAS
     const listar = (req, res) => {
+
+        registrarResposta(res, "LISTAR TAREFAS");
+
         const minhasTarefas = tarefas.filter(
             tarefa => tarefa.idusuario === req.user.idusuario
         );
@@ -90,6 +107,9 @@ module.exports = app => {
 
     // EDITAR TAREFA
     const editar = (req, res) => {
+
+        registrarResposta(res, "EDITAR TAREFA");
+
         const { id } = req.params;
 
         const tarefa = tarefas.find(
@@ -183,6 +203,9 @@ module.exports = app => {
 
     // EXCLUIR TAREFA
     const excluir = (req, res) => {
+
+        registrarResposta(res, "EXCLUIR TAREFA");
+
         const { id } = req.params;
 
         const indice = tarefas.findIndex(
