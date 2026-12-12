@@ -2,21 +2,23 @@
 
 Servidor desenvolvido com **Node.js e Express**, responsável pelos serviços de autenticação de usuários e gerenciamento de tarefas.
 
-O SistAut funciona de forma independente e permite a comunicação com aplicações desenvolvidas em diferentes frameworks por meio de uma API REST que utiliza JSON.
+O SistAut funciona de forma independente e disponibiliza uma API REST que permite a comunicação com aplicações desenvolvidas em diferentes frameworks e linguagens de programação, utilizando requisições HTTP e dados no formato JSON.
 
 ## Tecnologias utilizadas
 
 - Node.js
 - Express
+- Nodemon
 - JavaScript
 - JWT (JSON Web Token)
 - Passport
-- Swagger (documentação da API)
+- bcrypt-nodejs
+- Swagger
 
 ## Estrutura do projeto
 
 ```text
-servidor-express/
+sservidor-express/
 ├── api/
 │   ├── tarefas.js
 │   └── usuarios.js
@@ -24,26 +26,30 @@ servidor-express/
 │   ├── middlewares.js
 │   ├── passport.js
 │   └── routes.js
+├── dados/
+│   ├── usuarios.json
+│   └── tarefas.json
 ├── docs/
 │   └── swagger.js
 ├── .env.example
 ├── .gitignore
 ├── index.js
+├── nodemon.json
 ├── package.json
 └── package-lock.json
 ```
+
+A pasta `dados/` armazena os registros de usuários e tarefas em arquivos JSON. Esses arquivos são criados localmente e não são enviados ao GitHub.
 
 ## Pré-requisitos
 
 Antes de iniciar, é necessário instalar:
 
 - Node.js
-- npm (instalado junto com o Node.js)
+- npm
 - Git
 
 ## 1. Clonar o repositório
-
-Abra o terminal e execute:
 
 ```bash
 git clone https://github.com/Kcallvs/servidor-express.git
@@ -57,8 +63,6 @@ cd servidor-express
 
 ## 2. Instalar as dependências
 
-Execute:
-
 ```bash
 npm install
 ```
@@ -67,13 +71,11 @@ Esse comando instala as dependências necessárias para executar o servidor.
 
 ## 3. Configurar a autenticação
 
-O projeto utiliza uma chave chamada `authSecret` para a autenticação.
+O projeto utiliza uma chave chamada `authSecret` para a autenticação JWT.
 
-É necessário criar um arquivo `.env` a partir do modelo `.env.example`.
+Crie um arquivo `.env` a partir do modelo `.env.example`.
 
 ### Linux
-
-Execute:
 
 ```bash
 cp .env.example .env
@@ -81,61 +83,97 @@ cp .env.example .env
 
 ### Windows (PowerShell)
 
-Execute:
-
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Abra o arquivo `.env` em um editor de texto.
+Abra o arquivo `.env` e configure sua chave secreta.
 
-Seu conteúdo inicial será:
+Exemplo:
 
 ```javascript
 module.exports = {
-    authSecret: "COLOQUE_SUA_CHAVE_SECRETA_AQUI"
+    authSecret: "SUA_CHAVE_SECRETA"
 };
 ```
 
-Substitua `COLOQUE_SUA_CHAVE_SECRETA_AQUI` por uma chave secreta própria.
-
 **Importante:**
-- Cada integrante deve configurar sua própria chave.
+- Todos os serviços que compartilham a mesma autenticação devem utilizar uma chave secreta compatível para validar os tokens JWT.
 - Não compartilhe sua chave secreta.
 - Não envie o arquivo `.env` para o GitHub.
 - O arquivo `.env.example` serve apenas como modelo.
 
 ## 4. Executar o servidor
 
-Depois de instalar as dependências e configurar o `.env`, inicie o servidor:
+Depois de instalar as dependências e configurar o `.env`, inicie:
 
 ```bash
 npm start
 ```
 
-Se estiver tudo correto, aparecerá a mensagem:
-
-```text
-Back-End do SistAut Executando..
-```
-
-O servidor será iniciado na porta **3000**.
+O servidor será iniciado na porta **3000**, disponibilizando os serviços da API.
 
 ## 5. Acessar a documentação Swagger
 
-Com o servidor em execução, abra o navegador e acesse:
+Com o servidor em execução, acesse:
 
 ```text
 http://localhost:3000/api-docs
 ```
 
-A documentação Swagger apresenta os serviços disponíveis e permite testar as requisições da API.
+O Swagger permite visualizar e testar os endpoints, consultar os parâmetros das requisições e verificar as respostas da API.
 
-## 6. Comunicação com outras aplicações
+## 6. Endpoints disponíveis
 
-O SistAut disponibiliza serviços por meio de uma API REST.
+O SistAut disponibiliza os seguintes serviços:
 
-A comunicação utiliza JSON e permite que aplicações desenvolvidas em outros frameworks consumam seus serviços.
+| Método HTTP | Endpoint | Descrição | Autenticação |
+|---|---|---|---|
+| POST | `/usuarios/signup` | Cadastro de usuário | Não |
+| POST | `/usuarios/signin` | Login de usuário | Não |
+| GET | `/tarefas` | Listar tarefas do usuário | Sim |
+| POST | `/tarefas` | Criar tarefa | Sim |
+| PUT | `/tarefas/:id` | Editar tarefa | Sim |
+| DELETE | `/tarefas/:id` | Excluir tarefa | Sim |
+
+As rotas de tarefas exigem autenticação por meio de um token JWT.
+
+## 7. Funcionamento da autenticação JWT
+
+O processo de autenticação acontece da seguinte forma:
+
+1. O usuário realiza o cadastro pela rota `/usuarios/signup`.
+2. Após o cadastro, realiza o login pela rota `/usuarios/signin`, enviando e-mail e senha.
+3. O servidor verifica as credenciais.
+4. Se forem válidas, o Express gera um token JWT.
+5. O cliente utiliza esse token nas requisições às rotas protegidas.
+
+O token deve ser enviado no cabeçalho HTTP:
+
+```http
+Authorization: Bearer SEU_TOKEN_JWT
+```
+
+O Passport realiza a validação do token antes de permitir o acesso aos serviços protegidos.
+
+## 8. Armazenamento dos dados
+
+O projeto utiliza arquivos JSON para armazenar os registros localmente.
+
+- `dados/usuarios.json`: armazena os usuários cadastrados.
+- `dados/tarefas.json`: armazena as tarefas criadas.
+
+As operações de criação, edição, consulta e exclusão de tarefas são realizadas pelo servidor Express.
+
+A aplicação também associa cada tarefa ao usuário autenticado, permitindo que cada usuário consulte e gerencie suas próprias tarefas.
+
+Os dados permanecem armazenados nos arquivos mesmo após o encerramento e a reinicialização do servidor.
+
+## 9. Comunicação com outras aplicações
+
+O SistAut funciona como um servidor independente e permite que aplicações desenvolvidas em diferentes tecnologias consumam seus serviços.
+
+A comunicação acontece por meio de requisições HTTP, utilizando JSON.
 
 ### Endereço local
 
@@ -145,11 +183,9 @@ http://localhost:3000
 
 ### Acesso pela rede local
 
-O servidor está configurado para aceitar conexões externas por meio do endereço `0.0.0.0`.
+Para que outro computador acesse o servidor:
 
-Para que outros computadores da mesma rede acessem o servidor:
-
-1. Descubra o endereço IP do computador que está executando o SistAut.
+1. Descubra o endereço IP do computador que está executando o Express.
 2. Verifique se a porta 3000 está liberada no firewall.
 3. Utilize o IP do computador servidor nas requisições.
 
@@ -159,39 +195,51 @@ Exemplo:
 http://IP_DO_SERVIDOR:3000/api-docs
 ```
 
-Substitua `IP_DO_SERVIDOR` pelo endereço IP real do computador.
+Os computadores precisam estar conectados à mesma rede ou possuir conectividade entre si.
 
-**Observação:** os computadores precisam estar conectados à mesma rede ou possuir conectividade entre si.
+### Como consumir os serviços
 
-## 7. Integração com o SvelteKit
+Para utilizar os serviços protegidos, outra aplicação deverá:
 
-Neste projeto, o SistAut funciona como um servidor independente do SvelteKit.
+1. Acessar a rota `/usuarios/signin`.
+2. Enviar e-mail e senha no formato JSON.
+3. Receber o token JWT retornado pelo servidor.
+4. Enviar o token no cabeçalho `Authorization: Bearer` nas próximas requisições.
+5. Consumir os endpoints disponíveis conforme a documentação Swagger.
 
-A comunicação entre os dois projetos acontece por meio de requisições HTTP, utilizando JSON e autenticação com JWT.
+Esse processo permite que aplicações desenvolvidas em Laravel, SvelteKit ou outras tecnologias utilizem os serviços do SistAut.
 
-Arquitetura:
+## 10. Integração com o SvelteKit
+
+Neste projeto, o SistAut funciona de maneira independente do SvelteKit.
+
+A comunicação entre os dois projetos ocorre por meio de requisições HTTP, utilizando JSON e autenticação JWT.
 
 ```text
-        USUÁRIO / OUTROS GRUPOS
-                  |
-                  v
-             SVELTEKIT
-              Porta 5173
-                  |
-             JSON + JWT
-                  |
-                  v
-               SISTAUT
-             EXPRESS
-              Porta 3000
-                  |
-                  v
-       AUTENTICAÇÃO E TAREFAS
+          USUÁRIO
+             |
+             v
+          SVELTEKIT
+          Porta 5173
+             |
+        HTTP + JSON
+          JWT
+             |
+             v
+           SISTAUT
+           EXPRESS
+          Porta 3000
+             |
+             v
+    AUTENTICAÇÃO E TAREFAS
+             |
+             v
+       ARQUIVOS JSON
 ```
 
-O SvelteKit consome os serviços do SistAut e também disponibiliza sua própria API para outros grupos.
+O SvelteKit consome os serviços disponibilizados pelo Express, enquanto o SistAut permanece responsável pela autenticação e pelo gerenciamento das tarefas.
 
-## 8. Comandos principais
+## 11. Comandos principais
 
 | Comando | Função |
 |---|---|
@@ -204,12 +252,10 @@ O SvelteKit consome os serviços do SistAut e também disponibiliza sua própria
 
 - O SistAut deve permanecer em execução para que outras aplicações possam consumir seus serviços.
 - A porta padrão do servidor é 3000.
-- O arquivo `.env` deve ser criado localmente por cada integrante.
-- Não é necessário enviar a pasta `node_modules` ao GitHub.
+- O arquivo `.env` deve ser configurado localmente.
+- Os arquivos JSON de dados são armazenados localmente e não devem ser enviados ao GitHub.
 - Consulte o Swagger para conhecer os endpoints, parâmetros e formatos das requisições.
 
 ## Repositório
 
-GitHub:
-
-https://github.com/Kcallvs/servidor-express
+GitHub: https://github.com/Kcallvs/servidor-express

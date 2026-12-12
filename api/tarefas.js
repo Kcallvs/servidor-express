@@ -1,17 +1,62 @@
 // Operações de consulta, criação, edição e exclusão de tarefas
 
+const fs = require('fs');
+const path = require('path');
+
+// Caminho do arquivo que armazena as tarefas
+const arquivoTarefas = path.join(
+    __dirname,
+    '../dados/tarefas.json'
+);
+
+// Carrega as tarefas salvas
+const carregarTarefas = () => {
+
+    if (!fs.existsSync(arquivoTarefas)) {
+        fs.mkdirSync(path.dirname(arquivoTarefas), {
+            recursive: true
+        });
+
+        fs.writeFileSync(arquivoTarefas, '[]');
+    }
+
+    const dados = fs.readFileSync(arquivoTarefas, 'utf8');
+
+    return JSON.parse(dados);
+};
+
+// Salva as tarefas no arquivo JSON
+const salvarTarefas = tarefas => {
+
+    const arquivoTemporario = arquivoTarefas + '.tmp';
+
+    fs.writeFileSync(
+        arquivoTemporario,
+        JSON.stringify(tarefas, null, 4)
+    );
+
+    fs.renameSync(arquivoTemporario, arquivoTarefas);
+};
+
 module.exports = app => {
 
-    // Armazenamento temporário das tarefas
-    const tarefas = [];
+    // Armazenamento persistente das tarefas
+    const tarefas = carregarTarefas();
 
-    let proximoId = 1;
+    // Define o próximo identificador disponível
+    let proximoId = tarefas.reduce(
+        (maior, tarefa) =>
+            Math.max(maior, Number(tarefa.id) || 0),
+        0
+    ) + 1;
 
     // Registra no terminal as respostas enviadas pela API
     const registrarResposta = (res, operacao) => {
+
         const respostaOriginal = res.json.bind(res);
 
         res.json = resposta => {
+
             console.log(`\n[${operacao}] Resposta enviada pela API:`);
             console.log(JSON.stringify(resposta, null, 4));
 
@@ -73,7 +118,7 @@ module.exports = app => {
         }
 
         const novaTarefa = {
-            id: String(proximoId++),
+            id: String(proximoId),
             idusuario: req.user.idusuario,
             titulo: titulo.trim(),
             descricao: (descricao ?? "").trim(),
@@ -83,7 +128,23 @@ module.exports = app => {
             imagem: imagem ?? null
         };
 
-        tarefas.push(novaTarefa);
+        try {
+
+            tarefas.push(novaTarefa);
+            salvarTarefas(tarefas);
+
+            proximoId++;
+
+        } catch (erro) {
+
+            tarefas.pop();
+
+            console.error('[TAREFAS] Erro ao salvar:', erro.message);
+
+            return res.status(500).json({
+                msg_erro: "Erro ao salvar a tarefa."
+            });
+        }
 
         return res.status(201).json({
             msg: "Tarefa criada com sucesso!",
@@ -112,13 +173,13 @@ module.exports = app => {
 
         const { id } = req.params;
 
-        const tarefa = tarefas.find(
+        const indice = tarefas.findIndex(
             tarefa =>
                 tarefa.id === id &&
                 tarefa.idusuario === req.user.idusuario
         );
 
-        if (!tarefa) {
+        if (indice === -1) {
             return res.status(404).json({
                 msg_erro: "Tarefa não encontrada."
             });
@@ -188,16 +249,33 @@ module.exports = app => {
             });
         }
 
-        if (titulo !== undefined) tarefa.titulo = titulo.trim();
-        if (descricao !== undefined) tarefa.descricao = descricao.trim();
-        if (prazo !== undefined) tarefa.prazo = prazo;
-        if (prioridade !== undefined) tarefa.prioridade = prioridade;
-        if (concluida !== undefined) tarefa.concluida = concluida;
-        if (imagem !== undefined) tarefa.imagem = imagem;
+        const tarefaAnterior = { ...tarefas[indice] };
+
+        if (titulo !== undefined) tarefas[indice].titulo = titulo.trim();
+        if (descricao !== undefined) tarefas[indice].descricao = descricao.trim();
+        if (prazo !== undefined) tarefas[indice].prazo = prazo;
+        if (prioridade !== undefined) tarefas[indice].prioridade = prioridade;
+        if (concluida !== undefined) tarefas[indice].concluida = concluida;
+        if (imagem !== undefined) tarefas[indice].imagem = imagem;
+
+        try {
+
+            salvarTarefas(tarefas);
+
+        } catch (erro) {
+
+            tarefas[indice] = tarefaAnterior;
+
+            console.error('[TAREFAS] Erro ao salvar:', erro.message);
+
+            return res.status(500).json({
+                msg_erro: "Erro ao atualizar a tarefa."
+            });
+        }
 
         return res.json({
             msg: "Tarefa atualizada com sucesso!",
-            res: tarefa
+            res: tarefas[indice]
         });
     };
 
@@ -220,7 +298,22 @@ module.exports = app => {
             });
         }
 
-        tarefas.splice(indice, 1);
+        const tarefaExcluida = tarefas.splice(indice, 1)[0];
+
+        try {
+
+            salvarTarefas(tarefas);
+
+        } catch (erro) {
+
+            tarefas.splice(indice, 0, tarefaExcluida);
+
+            console.error('[TAREFAS] Erro ao excluir:', erro.message);
+
+            return res.status(500).json({
+                msg_erro: "Erro ao excluir a tarefa."
+            });
+        }
 
         return res.json({
             msg: "Tarefa excluída com sucesso!"

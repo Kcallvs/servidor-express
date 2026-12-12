@@ -8,12 +8,16 @@ const options = {
         info: {
             title: "API SistAut",
             version: "1.0.0",
-            description: "API de autenticação e gerenciamento de tarefas integrada ao SvelteKit."
+            description: "API REST independente para autenticação de usuários e gerenciamento de tarefas. Permite integração com aplicações desenvolvidas em diferentes frameworks e linguagens por meio de requisições HTTP, JSON e autenticação JWT."
         },
 
         servers: [
             {
-                 url: "http://10.41.1.34:3000",
+                url: "http://localhost:3000",
+                description: "Servidor local (casa)"
+            },
+            {
+                url: "http://10.41.1.34:3000",
                 description: "Servidor do laboratório"
             }
         ],
@@ -37,10 +41,12 @@ const options = {
                         },
                         email: {
                             type: "string",
+                            format: "email",
                             example: "maria@gmail.com"
                         },
                         senha: {
                             type: "string",
+                            format: "password",
                             example: "sua-senha"
                         }
                     },
@@ -52,10 +58,12 @@ const options = {
                     properties: {
                         email: {
                             type: "string",
+                            format: "email",
                             example: "maria@gmail.com"
                         },
                         senha: {
                             type: "string",
+                            format: "password",
                             example: "sua-senha"
                         }
                     },
@@ -75,6 +83,7 @@ const options = {
                         },
                         prazo: {
                             type: "string",
+                            format: "date",
                             example: "2026-12-10"
                         },
                         prioridade: {

@@ -1,3 +1,4 @@
 node_modules/
 .env
 /dados/usuarios.json
+/dados/tarefas.json

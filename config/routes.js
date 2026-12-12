@@ -6,6 +6,7 @@
  *   post:
  *     summary: Cadastrar um novo usuário
  *     tags: [Usuários]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -13,10 +14,14 @@
  *           schema:
  *             $ref: '#/components/schemas/Usuario'
  *     responses:
- *       200:
- *         description: Resultado do cadastro
+ *       201:
+ *         description: Usuário cadastrado com sucesso
  *       400:
- *         description: Dados inválidos
+ *         description: Dados incompletos
+ *       409:
+ *         description: E-mail já cadastrado
+ *       500:
+ *         description: Erro ao salvar o usuário
  */
 
 /**
@@ -25,6 +30,7 @@
  *   post:
  *     summary: Realizar login
  *     tags: [Usuários]
+ *     security: []
  *     requestBody:
  *       required: true
  *       content:
@@ -34,6 +40,8 @@
  *     responses:
  *       200:
  *         description: Login realizado e token JWT retornado
+ *       400:
+ *         description: Dados incompletos
  *       401:
  *         description: Credenciais inválidas
  */
@@ -48,7 +56,7 @@
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Lista de tarefas
+ *         description: Lista de tarefas do usuário
  *       401:
  *         description: Não autenticado
  *
@@ -65,11 +73,13 @@
  *             $ref: '#/components/schemas/Tarefa'
  *     responses:
  *       201:
- *         description: Tarefa criada
+ *         description: Tarefa criada com sucesso
  *       400:
  *         description: Dados inválidos
  *       401:
  *         description: Não autenticado
+ *       500:
+ *         description: Erro ao salvar a tarefa
  */
 
 /**
@@ -86,7 +96,7 @@
  *         required: true
  *         schema:
  *           type: string
- *         description: ID da tarefa
+ *         description: Identificador da tarefa
  *     requestBody:
  *       required: true
  *       content:
@@ -100,6 +110,7 @@
  *                 type: string
  *               prazo:
  *                 type: string
+ *                 format: date
  *               prioridade:
  *                 type: string
  *                 enum: [baixa, media, alta]
@@ -110,11 +121,15 @@
  *                 nullable: true
  *     responses:
  *       200:
- *         description: Tarefa atualizada
- *       404:
- *         description: Tarefa não encontrada
+ *         description: Tarefa atualizada com sucesso
+ *       400:
+ *         description: Dados inválidos ou campo não permitido
  *       401:
  *         description: Não autenticado
+ *       404:
+ *         description: Tarefa não encontrada
+ *       500:
+ *         description: Erro ao atualizar a tarefa
  *
  *   delete:
  *     summary: Excluir uma tarefa
@@ -127,14 +142,16 @@
  *         required: true
  *         schema:
  *           type: string
- *         description: ID da tarefa
+ *         description: Identificador da tarefa
  *     responses:
  *       200:
- *         description: Tarefa excluída
- *       404:
- *         description: Tarefa não encontrada
+ *         description: Tarefa excluída com sucesso
  *       401:
  *         description: Não autenticado
+ *       404:
+ *         description: Tarefa não encontrada
+ *       500:
+ *         description: Erro ao excluir a tarefa
  */
 
 module.exports = app => {
