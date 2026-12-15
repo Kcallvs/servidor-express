@@ -13,12 +13,16 @@ const options = {
 
         servers: [
             {
-                url: "http://localhost:3000",
-                description: "Servidor local (casa)"
+                url: 'http://localhost:3000',
+                description: 'Servidor local'
             },
             {
-                url: "http://10.41.1.34:3000",
-                description: "Servidor do laboratório"
+                url: 'http://192.168.3.120:3000',
+                description: 'Servidor na rede Wi-Fi de casa'
+            },
+            {
+                url: 'http://10.41.1.34:3000',
+                description: 'Servidor na rede do laboratório'
             }
         ],
 

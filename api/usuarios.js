@@ -78,7 +78,7 @@ module.exports = app => {
         });
     };
 
-    // CADASTRO
+    // Cadastro 
     const signup = (req, res) => {
 
         const ACAO = "Cadastro";
@@ -164,14 +164,14 @@ module.exports = app => {
         });
     };
 
-    // LOGIN
+    // login
     const signin = (req, res) => {
 
         const ACAO = "Autenticação";
 
         console.log('[AUTH] Solicitação de login.');
 
-        registrarResposta(res, "LOGIN", true);
+        registrarResposta(res, "LOGIN");
 
         const { email, senha } = req.body;
 

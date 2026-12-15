@@ -6,7 +6,7 @@ const app = express();
 
 const consign = require("consign");
 
-const swaggerUi = require("swagger-ui-express");
+const swaggerUi = require("swagger-ui-express");   
 const swaggerDocument = require("./docs/swagger");
 
 const serverip = "0.0.0.0";
@@ -19,7 +19,7 @@ consign()
     .include("./config/routes.js")
     .into(app);
 
-// DOCUMENTAÇÃO DA API
+// Documentação da API 
 app.use(
     "/api-docs",
     swaggerUi.serve,

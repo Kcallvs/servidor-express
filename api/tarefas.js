@@ -64,7 +64,7 @@ module.exports = app => {
         };
     };
 
-    // CRIAR TAREFA
+    // criar tarefa
     const criar = (req, res) => {
 
         registrarResposta(res, "CRIAR TAREFA");
