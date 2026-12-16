@@ -1,3 +1,5 @@
+// Configura os middlewares responsáveis por interpretar os dados das requisições e permitir a comunicação entre diferentes origens.
+
 const bodyParser = require('body-parser')
 const cors = require('cors')
 

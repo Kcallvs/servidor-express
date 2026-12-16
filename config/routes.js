@@ -156,11 +156,11 @@
 
 module.exports = app => {
 
-    // ROTAS DO USUÁRIO
+    // Rotas de autenticação de usuários
     app.post('/usuarios/signin', app.api.usuarios.signin);
     app.post('/usuarios/signup', app.api.usuarios.signup);
 
-    // ROTAS DAS TAREFAS (PROTEGIDAS POR JWT)
+    // Rotas de tarefas (protegidas por autenticação JWT)
     app.post('/tarefas',
         app.config.passport.authenticate(),
         app.api.tarefas.criar
